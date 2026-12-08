@@ -15,6 +15,12 @@ export interface FontFace {
     src: string
     weight?: string
     style?: string
+    /**
+     * CSS `unicode-range` for a subset file (e.g. a Google Fonts latin / latin-ext / vietnamese split of one family).
+     * Give it whenever a family comes in several files: without it every file claims every character, and a glyph
+     * can come from a different file from frame to frame (Vietnamese tone marks jump in reels).
+     */
+    unicodeRange?: string
 }
 
 export interface Brand {

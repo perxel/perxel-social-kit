@@ -84,6 +84,9 @@ A reel template has `kind: "reel"`, `fps` (30 by default) and `duration` (second
 ### What makes a reel work
 
 - Everything moves on the beat: cuts on bar lines or half bars, pops on beats, a small push-in when a cut lands, a slight pulse on each beat.
+- Never scale text (no zoom-in pops, no beat pulse on words): scaled text is re-rasterised every frame and tone marks and accents jitter against their letters. Text slides in whole pixels and fades; pulses go on logos, cards and devices.
+- A font family in several subset files needs `unicodeRange` on each entry in the config's `fonts` (or one merged file), or glyphs can switch files between frames.
+- Check consecutive frames, not only stills: tile 12-24 frames in a row over every text animation and hold (`ffmpeg -ss <t> -i x.mp4 -vf "crop=...,tile=4x6" -frames:v 1 run.png`) and look at the accents at full size.
 - Nothing holds the screen much longer than a bar (about 2 s at 120 BPM). A scene that means nothing gets less, not more.
 - Designed scenes (cards, devices, grids, type) carry more than raw screen recordings; keep recordings for the moments that move.
 - Plan beat by beat first (bar, picture, event on the beat, voice) and get it approved before building.

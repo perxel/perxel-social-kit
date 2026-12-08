@@ -20,7 +20,7 @@ const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "
 
 export function pageShell(project: Project, {width, height, body, title = ""}: {width: number; height: number | "auto"; body: string; title?: string}) {
     const fonts = project.brand.fonts.map((f) =>
-        `@font-face{font-family:${JSON.stringify(f.family)};src:url(${JSON.stringify(f.src)});font-weight:${f.weight ?? "100 900"};font-style:${f.style ?? "normal"};font-display:block}`,
+        `@font-face{font-family:${JSON.stringify(f.family)};src:url(${JSON.stringify(f.src)});font-weight:${f.weight ?? "100 900"};font-style:${f.style ?? "normal"};${f.unicodeRange ? `unicode-range:${f.unicodeRange};` : ""}font-display:block}`,
     ).join("\n")
     const css = (project.config.css ?? []).map((p) => `<link rel="stylesheet" href="${urlFor(project.root, resolve(project.social, p))}">`).join("")
     const h = height === "auto" ? "auto" : `${height}px`

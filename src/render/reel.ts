@@ -257,7 +257,7 @@ const brand = () => ({
 
 if (typeof document !== "undefined") {
     const fonts = delayRender("social-kit: brand fonts")
-    Promise.all(brand().fonts.map((f: any) => new FontFace(f.family, "url(" + JSON.stringify(f.src) + ")", {weight: f.weight ?? "100 900", style: f.style ?? "normal"})
+    Promise.all(brand().fonts.map((f: any) => new FontFace(f.family, "url(" + JSON.stringify(f.src) + ")", {weight: f.weight ?? "100 900", style: f.style ?? "normal", ...(f.unicodeRange ? {unicodeRange: f.unicodeRange} : {})})
         .load().then((face) => { document.fonts.add(face) })))
         .then(() => continueRender(fonts), (e) => { console.error(e); continueRender(fonts) })
     for (const href of SPEC.css) {
