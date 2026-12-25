@@ -55,7 +55,7 @@ Paths 3 and 4 share `prepareReel` in `render/reel.ts`: it writes `social/.kit/re
 - **Plain stills never touch Remotion**, so images are licence-free for everyone. **Reel templates may import Remotion directly** (rejected: kit wrappers around Remotion's components). Remotion is an optional peer: free for individuals and companies of up to 3 people, otherwise a company licence. Re-read its licence when Remotion 5 ships (it says the terms change slightly).
 - **Client templates are bundled stills through Remotion** (rejected: requiring the project's dev server, and rewriting templates as static HTML).
 - **Python steps are optional** (`music analyze`, `voice`), in one shared uv venv at `~/.cache/perxel-social-kit/venv` (or `SOCIAL_KIT_PYTHON`). Kokoro needs Python 3.12 and `transformers>=4.45`.
-- **Web presets are Perxel's numbers** (`encode/web.ts`): WebP at most 1600 px wide, quality 82; MP4 at most 1920 px, crf 27, preset slow, silent, faststart (high resolution by default, owner 2026-10-13). The images mirror `perxel-web-2026/scripts/lib/media.mjs`; the site's `optimize:videos` for homepage project videos keeps its own lighter numbers (a measured page-weight decision there).
+- **Web presets are Perxel's numbers** (`encode/web.ts`): WebP at most 1600 px wide, quality 82; MP4 at most 1920 px, crf 27, preset slow, silent, faststart (high resolution by default, owner 2026-10-13). The images mirror `scripts/lib/media.mjs` in the old site (`github.com/perxel/website-2026`); the site's `optimize:videos` for homepage project videos keeps its own lighter numbers (a measured page-weight decision there).
 
 ## Gotchas (each cost a retry)
 
@@ -66,7 +66,7 @@ Paths 3 and 4 share `prepareReel` in `render/reel.ts`: it writes `social/.kit/re
 - **Remotion mounts frames hidden first**: a canvas sized in `useEffect` can read 0 height. Draw once the element has a size (ResizeObserver).
 - **Fonts**: the wrapper loads the brand fonts with `FontFace` and holds the frame (`delayRender`); a framework's own setup (next/font variables, `antialiased` on `<html>`) has to be repeated in the bundle CSS. Missing `antialiased` makes white-on-blue text visibly heavier.
 - **A colon in the skill's `description`** broke its YAML frontmatter and `skills add` found nothing: keep the description quoted.
-- **Remotion downloads its own Chrome Headless Shell** into each project's `node_modules/.remotion` (about 170 MB, 570 MB with caches in perxel-web-2026). Left as is: pointing it at puppeteer's cache would pin Remotion to a Chrome it was not tested with.
+- **Remotion downloads its own Chrome Headless Shell** into each project's `node_modules/.remotion` (about 170 MB, 570 MB with caches in a project with many reels). Left as is: pointing it at puppeteer's cache would pin Remotion to a Chrome it was not tested with.
 - **Screencast frames are 1x CSS pixels** whatever the device scale factor; zooming footage later pixelates it.
 - ffmpeg here has no `drawtext`: the contact sheet is an HTML page through the still renderer.
 
@@ -75,14 +75,14 @@ Paths 3 and 4 share `prepareReel` in `render/reel.ts`: it writes `social/.kit/re
 - Never bump the version by hand. `gh release create v0.1.2 --generate-notes` runs `.github/workflows/publish.yml` (`phucbm/publish-npm-action@v1`, as in phucbm/claskit): version from the tag, `pnpm build`, npm trusted publishing (OIDC, with provenance), and commits `package.json` back to main (`output-dir: package.json`, so `dist/` stays out of git). Pull afterwards.
 - npm settings: trusted publisher GitHub Actions `perxel` / `perxel-social-kit` / `publish.yml` with **`npm publish` allowed** (npm's default is staged publishing only: the workflow then *stages* the version, fails with 403 "OIDC permission denied for this action", and a rerun hits 409 until the staged version is approved or rejected: `npx npm@latest stage list | approve <id> | reject <id>`). Publishing access: 2FA required, bypass tokens disallowed. `publishConfig.access: public` is needed (a scoped package is private by default: 402).
 - History: 0.1.0 published by hand with an OTP (trusted publishing can only be set up on an existing package), 0.1.1 through the workflow. `0.0.0-stage` in the version list is npm's staging placeholder.
-- After a release: `pnpm update @perxel/social-kit` and `npx skills update` in perxel-web-2026.
+- After a release: `pnpm update @perxel/social-kit` and `npx skills update` in perxel-marketing.
 
 ## Checking a change
 
 There are no tests, so run it:
 - **Images:** `pnpm example render 2026-01-01-hello` and read `examples/social/posts/*/out/*-sheet.png`.
 - **Reels:** `pnpm example render 2026-01-02-hello-reel` (kit devDependencies include Remotion).
-- **On a real project:** perxel-web-2026 (`../perxel-web-2026`, `pnpm social …`, `pnpm visuals …`). Its `social/templates/` has bundled templates (devices, pairing with a Lottie still, whale, bars, flow, code, gallery) and a Remotion reel (`lottie-reel`, footage in `social/assets/footage/lottie/`; media under its `social/` is in Git LFS). To test an unreleased build there, point its script at this checkout temporarily (`node ../perxel-social-kit/dist/cli/index.js`), never commit that.
+- **On a real project:** perxel-marketing (`../perxel-marketing`, `pnpm social …`, `pnpm visuals …`). Its `social/templates/` has bundled templates (devices, pairing with a Lottie still, whale, bars, flow, code, gallery) and a Remotion reel (`lottie-reel`, footage in `social/assets/footage/lottie/`; media under its `social/` is in Git LFS). To test an unreleased build there, point its script at this checkout temporarily (`node ../perxel-social-kit/dist/cli/index.js`), never commit that.
 - **A fresh install:** `pnpm pack`, then in an empty folder with a `package.json`: `SOCIAL_KIT_INSTALL=<tgz> SOCIAL_KIT_SKILL_SOURCE=<this checkout> npx --package=<tgz> social-kit init --agent claude-code`.
 - **The skill:** `npx skills add <this checkout> --skill social-kit -a claude-code -y --copy` in a scratch repo.
 
